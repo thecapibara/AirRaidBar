@@ -1,0 +1,121 @@
+{
+  "title": "Air Raid Alert",
+  "settings": {
+    "region_id": {
+      "label": "Region / District / Community ID",
+      "description": "Identifier from siren.pp.ua (default 31 — Kyiv). Easier to choose in the widget panel."
+    },
+    "poll_interval": {
+      "label": "Poll interval (sec)",
+      "description": "How often to check alert status via API (10–60 seconds)."
+    },
+    "show_duration": {
+      "label": "Show duration in bar",
+      "description": "Shows active alert duration next to the colored dot (e.g. 14m). Updated locally without extra API requests."
+    },
+    "notify_enabled": {
+      "label": "Notifications on state change",
+      "description": "Show desktop notification on alert start, level change (yellow/red), and all-clear."
+    },
+    "notify_critical_red": {
+      "label": "Critical notification for red level",
+      "description": "Use notify-send -u critical (if installed) so red alerts do not auto-dismiss."
+    },
+    "sound_enabled": {
+      "label": "Sound alerts",
+      "description": "Play sound on alert start, level change, and all-clear."
+    },
+    "sound_red": {
+      "label": "Red alert sound",
+      "description": "Leave empty for bundled sound (alert_red.wav)."
+    },
+    "sound_yellow": {
+      "label": "Yellow alert sound",
+      "description": "Leave empty for bundled sound (alert_yellow.wav)."
+    },
+    "sound_clear": {
+      "label": "All-clear sound",
+      "description": "Leave empty for bundled sound (all_clear.wav)."
+    },
+    "test_notification": {
+      "label": "Test notification",
+      "description": "Select a level to immediately trigger a test air raid notification and sound (switch back to Off afterwards).",
+      "off": "Off",
+      "red": "Test: Red alert",
+      "yellow": "Test: Yellow alert",
+      "clear": "Test: All clear"
+    }
+  },
+  "state": {
+    "clear": "No alert",
+    "yellow": "Yellow alert level",
+    "red": "Red alert level",
+    "offline": "Offline",
+    "loading": "Loading…"
+  },
+  "state_desc": {
+    "clear": "No active threats reported for the selected location.",
+    "yellow": "Heightened awareness — drone threat.",
+    "red": "Missile threat or mass strike! Move to shelter immediately.",
+    "offline": "Could not reach siren.pp.ua.",
+    "loading": "Fetching current status…"
+  },
+  "threat": {
+    "AIR": "Air raid alert",
+    "ARTILLERY": "Artillery threat",
+    "URBAN_FIGHTS": "Urban fighting",
+    "CHEMICAL": "Chemical threat",
+    "NUCLEAR": "Radiation threat"
+  },
+  "notify": {
+    "red_title": "RED ALERT LEVEL",
+    "red_upgrade_title": "Escalated: RED ALERT",
+    "red_body": "{region} — missile threat or mass strike. Move to shelter immediately.",
+    "yellow_title": "Yellow alert level",
+    "yellow_downgrade_title": "Downgraded to yellow level",
+    "yellow_body": "{region} — drone threat. Stay alert.",
+    "clear_title": "All clear",
+    "clear_body": "{region} — alert cancelled.",
+    "clear_body_duration": "{region} — alert cancelled (lasted {duration}).",
+    "test_red_title": "Test Air Raid Notification (Red Level)",
+    "test_red_body": "This is a test air raid notification for {region}. No real threat — testing notification and sound.",
+    "test_yellow_title": "Test Air Raid Notification (Yellow Level)",
+    "test_yellow_body": "This is a test yellow-level air raid notification for {region}. No real threat — testing notification and sound.",
+    "test_clear_title": "Test All-Clear Notification",
+    "test_clear_body": "This is a test all-clear notification for {region}. Testing notification and sound."
+  },
+  "tooltip": {
+    "started": "Started: {time}",
+    "duration": "Duration: {duration}",
+    "last_clear": "Last all-clear: {time}",
+    "updated": "Updated: {time}",
+    "offline": "Error: {error}"
+  },
+  "panel": {
+    "refresh": "Refresh",
+    "settings": "Settings",
+    "started_at": "Started",
+    "duration": "Duration",
+    "last_clear": "All-clear",
+    "threats": "Threat types",
+    "updated_at": "Updated",
+    "offline_mode": "Shell offline mode is enabled",
+    "summary_title": "Ukraine-wide now",
+    "summary_red": "Red",
+    "summary_yellow": "Yellow",
+    "summary_areas": "Total entries",
+    "test_sound_title": "Test sound & notification",
+    "test_red": "Red",
+    "test_yellow": "Yellow",
+    "test_clear": "All clear",
+    "region_title": "Location",
+    "region_change": "Change",
+    "region_hide": "Hide",
+    "search_placeholder": "Search oblast, district, or community…",
+    "no_results": "No locations found",
+    "type_state": "Oblast / city",
+    "type_district": "District",
+    "type_community": "Community",
+    "disclaimer": "Data source: siren.pp.ua v3. Not a replacement for official sirens or civil-defence alerts."
+  }
+}

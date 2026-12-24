@@ -1,0 +1,111 @@
+id = "ua/airraid"
+name = "UA Air Raid Alert"
+version = "1.0.0"
+plugin_api = 26
+author = "ua"
+license = "MIT"
+tags = ["bar", "alerts", "ukraine"]
+icon = "alert-triangle"
+description = "Ukraine air raid alert indicator with Red, Yellow, and Clear levels (siren.pp.ua v3 API)."
+
+[[setting]]
+key = "region_id"
+type = "string"
+label_key = "settings.region_id.label"
+description_key = "settings.region_id.description"
+default = "31"
+
+[[setting]]
+key = "poll_interval"
+type = "int"
+label_key = "settings.poll_interval.label"
+description_key = "settings.poll_interval.description"
+default = 15
+min = 10
+max = 60
+step = 5
+
+[[setting]]
+key = "show_duration"
+type = "bool"
+label_key = "settings.show_duration.label"
+description_key = "settings.show_duration.description"
+default = false
+
+[[setting]]
+key = "notify_enabled"
+type = "bool"
+label_key = "settings.notify_enabled.label"
+description_key = "settings.notify_enabled.description"
+default = true
+
+[[setting]]
+key = "notify_critical_red"
+type = "bool"
+label_key = "settings.notify_critical_red.label"
+description_key = "settings.notify_critical_red.description"
+default = true
+visible_when = { key = "notify_enabled", values = ["true"] }
+
+[[setting]]
+key = "sound_enabled"
+type = "bool"
+label_key = "settings.sound_enabled.label"
+description_key = "settings.sound_enabled.description"
+default = true
+
+[[setting]]
+key = "sound_red"
+type = "file"
+label_key = "settings.sound_red.label"
+description_key = "settings.sound_red.description"
+default = ""
+extensions = [".wav", ".ogg", ".flac", ".mp3", ".opus"]
+visible_when = { key = "sound_enabled", values = ["true"] }
+
+[[setting]]
+key = "sound_yellow"
+type = "file"
+label_key = "settings.sound_yellow.label"
+description_key = "settings.sound_yellow.description"
+default = ""
+extensions = [".wav", ".ogg", ".flac", ".mp3", ".opus"]
+visible_when = { key = "sound_enabled", values = ["true"] }
+
+[[setting]]
+key = "sound_clear"
+type = "file"
+label_key = "settings.sound_clear.label"
+description_key = "settings.sound_clear.description"
+default = ""
+extensions = [".wav", ".ogg", ".flac", ".mp3", ".opus"]
+visible_when = { key = "sound_enabled", values = ["true"] }
+
+[[setting]]
+key = "test_notification"
+type = "select"
+label_key = "settings.test_notification.label"
+description_key = "settings.test_notification.description"
+default = "off"
+options = [
+  { value = "off", label_key = "settings.test_notification.off" },
+  { value = "red", label_key = "settings.test_notification.red" },
+  { value = "yellow", label_key = "settings.test_notification.yellow" },
+  { value = "clear", label_key = "settings.test_notification.clear" },
+]
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 440
+height = 580
+placement = "attached"
+position = "auto"

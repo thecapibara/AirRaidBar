@@ -1,0 +1,13 @@
+{
+    "id": "uaAirRaid",
+    "name": "UA Air Raid Alert",
+    "description": "Ukraine air raid alert indicator with Red, Yellow, and Clear levels (siren.pp.ua v3 API).",
+    "version": "1.0.0",
+    "author": "ua",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./AirRaidWidget.qml",
+    "settings": "./AirRaidSettings.qml",
+    "icon": "notifications_active",
+    "permissions": ["settings_read", "settings_write", "process", "network"]
+}
