@@ -1,0 +1,14 @@
+# UA Air Raid Alert — Ironbar custom module (TOML)
+# Додайте у ваш ~/.config/ironbar/config.toml (у секцію start / center / end):
+
+[[end]]
+type = "custom"
+
+[[end.bar]]
+type = "button"
+class = "ua-airraid"
+label = "{{watch:$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py watch --format pango}}"
+tooltip = "{{15000:$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py status --format tooltip}}"
+on_click_left = "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py popup"
+on_click_middle = "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py refresh"
+on_click_right = "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py toggle --key show_duration"

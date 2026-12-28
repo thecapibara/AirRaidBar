@@ -1,0 +1,14 @@
+/* UA Air Raid Alert — Ironbar styles
+ * Додайте у ~/.config/ironbar/style.css:
+ */
+
+button.ua-airraid {
+    padding: 0 8px;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+}
+
+button.ua-airraid:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
