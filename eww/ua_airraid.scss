@@ -1,0 +1,24 @@
+// UA Air Raid Alert — Eww SCSS styles
+// Додайте у ~/.config/eww/eww.scss:
+//   @import "./ua_airraid.scss";
+
+.ua-airraid {
+  padding: 0 8px;
+  font-weight: 600;
+
+  &.clear {
+    color: #22c55e;
+  }
+
+  &.yellow {
+    color: #eab308;
+  }
+
+  &.red {
+    color: #ef4444;
+  }
+
+  &.offline {
+    color: #9ca3af;
+  }
+}

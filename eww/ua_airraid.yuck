@@ -1,0 +1,19 @@
+;; UA Air Raid Alert — Eww widget (ElKowar's Wacky Widgets)
+;; Додайте у ~/.config/eww/eww.yuck:
+;;   (include "./ua_airraid.yuck")
+;; і вставте (ua_airraid_widget) у вашу панель.
+
+(deflisten ua_airraid
+  :initial '{"text":"●","alt":"offline","color":"#9ca3af","tooltip":"Завантаження…"}'
+  `$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py watch --format json`)
+
+(defwidget ua_airraid_widget []
+  (eventbox
+    :onclick "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py popup &"
+    :onmiddleclick "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py refresh &"
+    :onrightclick "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py toggle --key show_duration &"
+    :tooltip {ua_airraid?.tooltip}
+    (box
+      :class "ua-airraid ${ua_airraid?.alt}"
+      :space-evenly false
+      (label :text {ua_airraid?.text}))))
