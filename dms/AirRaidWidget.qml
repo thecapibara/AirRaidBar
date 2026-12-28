@@ -229,6 +229,14 @@ PluginComponent {
         pollSummary(true);
     }
 
+    function setRegion(id, name, oblast) {
+        if (typeof pluginService !== "undefined" && pluginService && pluginService.savePluginData) {
+            pluginService.savePluginData("uaAirRaid", "regionName", String(name || ""));
+            pluginService.savePluginData("uaAirRaid", "regionOblast", String(oblast || ""));
+            pluginService.savePluginData("uaAirRaid", "regionId", String(id || "31"));
+        }
+    }
+
     onRegionIdChanged: {
         if (_lastRegionId !== regionId) {
             _lastRegionId = regionId;

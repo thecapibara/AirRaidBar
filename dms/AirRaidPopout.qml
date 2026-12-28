@@ -9,8 +9,63 @@ Item {
     required property var widget
     property var closePopout: null
 
+    property bool pickerOpen: false
+    property var allRegions: []
+    property var filteredRegions: []
+    property string searchQuery: ""
+    property bool regionsLoading: false
+
     width: parent ? parent.width : 360
     implicitHeight: contentCol.implicitHeight + Theme.spacingM * 2
+
+    function applyFilter() {
+        const q = searchQuery.trim().toLowerCase();
+        const out = [];
+        const limit = 25;
+        for (let i = 0; i < allRegions.length; i++) {
+            const item = allRegions[i];
+            if (q === "" || item.searchKey.indexOf(q) !== -1 || item.id === q) {
+                out.push(item);
+                if (out.length >= limit)
+                    break;
+            }
+        }
+        filteredRegions = out;
+    }
+
+    function loadRegionsJson(url, onFail) {
+        regionsLoading = true;
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return;
+            regionsLoading = false;
+            if (xhr.status === 200 || (xhr.status === 0 && xhr.responseText.length > 0)) {
+                try {
+                    const parsed = JSON.parse(xhr.responseText);
+                    const flat = Logic.flattenRegions(parsed);
+                    if (flat.length > 0) {
+                        allRegions = flat;
+                        applyFilter();
+                        return;
+                    }
+                } catch (e) {}
+            }
+            if (onFail)
+                onFail();
+        };
+        xhr.send();
+    }
+
+    function ensureRegionsLoaded() {
+        if (allRegions.length > 0 || regionsLoading)
+            return;
+        const fallbackUrl = Qt.resolvedUrl("regions_snapshot.json");
+        loadRegionsJson("https://siren.pp.ua/api/v3/regions", function () {
+            loadRegionsJson(fallbackUrl, null);
+        });
+    }
 
     Column {
         id: contentCol
@@ -78,7 +133,7 @@ Item {
                     }
 
                     Column {
-                        width: parent.width - 14 - Theme.spacingS
+                        width: parent.width - 14 - changeLocBtn.width - Theme.spacingS * 2
                         spacing: 2
 
                         StyledText {
@@ -96,6 +151,21 @@ Item {
                             font.pixelSize: Theme.fontSizeSmall
                             color: Theme.surfaceText
                             wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    DankButton {
+                        id: changeLocBtn
+                        text: root.pickerOpen ? "Сховати" : "Змінити"
+                        buttonHeight: 28
+                        horizontalPadding: Theme.spacingS
+                        backgroundColor: Theme.surfaceContainerHighest
+                        textColor: Theme.surfaceText
+                        anchors.verticalCenter: parent.verticalCenter
+                        onClicked: {
+                            root.pickerOpen = !root.pickerOpen;
+                            if (root.pickerOpen)
+                                root.ensureRegionsLoaded();
                         }
                     }
                 }
@@ -178,6 +248,87 @@ Item {
                     font.pixelSize: Theme.fontSizeSmall
                     color: Logic.COLORS.red
                     wrapMode: Text.WordWrap
+                }
+            }
+        }
+
+        // Collapsible location picker
+        Column {
+            width: parent.width
+            spacing: Theme.spacingS
+            visible: root.pickerOpen
+
+            DankTextField {
+                id: regionSearchField
+                width: parent.width
+                placeholderText: "Пошук області, району або громади…"
+                onTextChanged: {
+                    root.searchQuery = text;
+                    root.applyFilter();
+                }
+            }
+
+            StyledText {
+                visible: root.regionsLoading && root.allRegions.length === 0
+                text: "Завантаження списку регіонів…"
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.surfaceVariantText
+            }
+
+            ListView {
+                width: parent.width
+                height: Math.min(180, contentHeight)
+                clip: true
+                spacing: 4
+                model: root.filteredRegions
+
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view.width
+                    height: pickRowCol.implicitHeight + Theme.spacingXS * 2
+                    radius: Theme.cornerRadius
+                    color: (modelData.id === root.widget.regionId)
+                        ? Theme.withAlpha(Theme.primary, 0.2)
+                        : (pickMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer)
+
+                    Column {
+                        id: pickRowCol
+                        x: Theme.spacingS
+                        y: Theme.spacingXS
+                        width: parent.width - Theme.spacingS * 2
+                        spacing: 1
+
+                        StyledText {
+                            width: parent.width
+                            text: modelData.name
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.weight: modelData.id === root.widget.regionId ? Font.Bold : Font.Normal
+                            color: Theme.surfaceText
+                            elide: Text.ElideRight
+                        }
+
+                        StyledText {
+                            width: parent.width
+                            visible: modelData.label !== modelData.name
+                            text: modelData.label
+                            font.pixelSize: Theme.fontSizeSmall - 2
+                            color: Theme.surfaceVariantText
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MouseArea {
+                        id: pickMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.widget.setRegion(modelData.id, modelData.name, modelData.parentOblast);
+                            regionSearchField.text = "";
+                            root.searchQuery = "";
+                            root.pickerOpen = false;
+                        }
+                    }
                 }
             }
         }

@@ -42,6 +42,9 @@ PlasmoidItem {
     property double _lastSummaryMs: 0
     property string _activeRegionId: ""
     property int _reqToken: 0
+    property bool pickerOpen: false
+    property var allRegions: []
+    property var filteredRegions: []
 
     readonly property string dotColor: Logic.COLORS[level] || Logic.COLORS.offline
     readonly property string durationText: (level === "yellow" || level === "red") && startedAtMs > 0
@@ -77,6 +80,44 @@ PlasmoidItem {
         function run(cmd) {
             connectSource(cmd + " # " + (++_cmdSeq));
         }
+    }
+
+    Plasma5Support.DataSource {
+        id: regionsReader
+        engine: "executable"
+        connectedSources: []
+        onNewData: function(sourceName, data) {
+            disconnectSource(sourceName);
+            var raw = data && data["stdout"] ? String(data["stdout"]) : "";
+            if (!raw)
+                return;
+            try {
+                var parsed = JSON.parse(raw);
+                root.allRegions = Logic.flattenRegions(parsed);
+                root.updateRegionFilter("");
+            } catch (_e) {}
+        }
+    }
+
+    function ensureRegionsLoaded() {
+        if (allRegions.length > 0)
+            return;
+        var filePath = decodeURIComponent(Qt.resolvedUrl("../data/regions_snapshot.json").toString().replace(/^file:\/\//, ""));
+        regionsReader.connectSource("cat " + shellQuote(filePath));
+    }
+
+    function updateRegionFilter(query) {
+        var q = String(query || "").trim().toLowerCase();
+        var out = [];
+        for (var i = 0; i < allRegions.length; i++) {
+            var item = allRegions[i];
+            if (!q || item.searchKey.indexOf(q) !== -1 || item.id === q) {
+                out.push(item);
+                if (out.length >= 25)
+                    break;
+            }
+        }
+        filteredRegions = out;
     }
 
     function shellQuote(str) {
@@ -339,6 +380,50 @@ PlasmoidItem {
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                         Layout.fillWidth: true
                         elide: Text.ElideRight
+                    }
+                }
+
+                PlasmaComponents3.ToolButton {
+                    text: root.pickerOpen ? "Сховати" : "Змінити"
+                    onClicked: {
+                        root.pickerOpen = !root.pickerOpen;
+                        if (root.pickerOpen)
+                            root.ensureRegionsLoaded();
+                    }
+                }
+            }
+
+            ColumnLayout {
+                visible: root.pickerOpen
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+
+                PlasmaComponents3.TextField {
+                    id: popupSearchField
+                    Layout.fillWidth: true
+                    placeholderText: "Пошук області, району або громади…"
+                    onTextChanged: root.updateRegionFilter(text)
+                }
+
+                PlasmaComponents3.ScrollView {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 160
+
+                    ListView {
+                        model: root.filteredRegions
+                        clip: true
+                        delegate: PlasmaComponents3.ItemDelegate {
+                            width: ListView.view.width
+                            text: modelData.label
+                            highlighted: String(modelData.id) === String(root.regionId)
+                            onClicked: {
+                                Plasmoid.configuration.regionName = modelData.name;
+                                Plasmoid.configuration.regionOblast = modelData.parentOblast || "";
+                                Plasmoid.configuration.regionId = String(modelData.id);
+                                popupSearchField.text = "";
+                                root.pickerOpen = false;
+                            }
+                        }
                     }
                 }
             }

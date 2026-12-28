@@ -46,6 +46,7 @@ export default class UAAirRaidExtension extends Extension {
         this._pollSourceId = 0;
         this._tickSourceId = 0;
         this._settingsIds = [];
+        this._allRegions = null;
 
         this._buildIndicator();
         this._connectSettings();
@@ -83,6 +84,7 @@ export default class UAAirRaidExtension extends Extension {
             this._indicator.destroy();
             this._indicator = null;
         }
+        this._allRegions = null;
         this._settings = null;
     }
 
@@ -126,6 +128,45 @@ export default class UAAirRaidExtension extends Extension {
         this._indicator.menu.addMenuItem(this._metaItem);
         this._indicator.menu.addMenuItem(this._statsItem);
         this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        const locSubMenu = new PopupMenu.PopupSubMenuMenuItem('Змінити локацію');
+        const searchItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+        const searchEntry = new St.Entry({
+            hint_text: 'Пошук області, району, громади…',
+            can_focus: true,
+            x_expand: true,
+        });
+        searchItem.add_child(searchEntry);
+        locSubMenu.menu.addMenuItem(searchItem);
+
+        const resultsSection = new PopupMenu.PopupMenuSection();
+        locSubMenu.menu.addMenuItem(resultsSection);
+
+        const renderResults = query => {
+            resultsSection.removeAll();
+            const list = this._ensureRegionsLoaded();
+            const matches = Logic.filterRegions(list, query, 8);
+            for (const item of matches) {
+                const row = new PopupMenu.PopupMenuItem(item.label);
+                row.connect('activate', () => {
+                    if (!this._settings)
+                        return;
+                    this._settings.set_string('region-name', item.name);
+                    this._settings.set_string('region-oblast', item.parentOblast || '');
+                    this._settings.set_string('region-id', String(item.id));
+                    searchEntry.text = '';
+                    locSubMenu.setSubmenuShown(false);
+                });
+                resultsSection.addMenuItem(row);
+            }
+        };
+
+        searchEntry.clutter_text.connect('text-changed', () => renderResults(searchEntry.text));
+        locSubMenu.menu.connect('open-state-changed', (_menu, isOpen) => {
+            if (isOpen)
+                renderResults(searchEntry.text);
+        });
+        this._indicator.menu.addMenuItem(locSubMenu);
 
         this._indicator.menu.addAction('Оновити зараз', () => this._poll(true));
 
@@ -183,6 +224,22 @@ export default class UAAirRaidExtension extends Extension {
             this._poll(false);
             return GLib.SOURCE_CONTINUE;
         });
+    }
+
+    _ensureRegionsLoaded() {
+        if (this._allRegions)
+            return this._allRegions;
+        try {
+            const file = this.dir.get_child('regions_snapshot.json');
+            const [ok, bytes] = file.load_contents(null);
+            if (ok && bytes) {
+                const text = this._decoder.decode(bytes);
+                this._allRegions = Logic.flattenRegions(JSON.parse(text));
+                return this._allRegions;
+            }
+        } catch (_e) {}
+        this._allRegions = [];
+        return this._allRegions;
     }
 
     _defaultSoundPath(key) {
