@@ -3,6 +3,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 import qs.Modals.FileBrowser
 import qs.Modules.Plugins
 import "./AirRaidLogic.js" as Logic
@@ -212,7 +213,7 @@ PluginSettings {
         color: Theme.surfaceText
     }
 
-    DankTextField {
+    DTextField {
         id: searchInput
         width: parent.width
         placeholderText: "Наприклад: Бучанський, Київ, Львівський…"
@@ -366,7 +367,7 @@ PluginSettings {
                 color: modelData.accent
             }
 
-            DankTextField {
+            DTextField {
                 width: parent.width
                 text: modelData.val
                 placeholderText: "Вбудований (" + modelData.fallback + ")"
@@ -380,7 +381,7 @@ PluginSettings {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                DankButton {
+                DButton {
                     text: "Обрати файл"
                     iconName: "folder_open"
                     buttonHeight: 32
@@ -393,7 +394,7 @@ PluginSettings {
                     }
                 }
 
-                DankButton {
+                DButton {
                     text: "▶"
                     buttonHeight: 32
                     horizontalPadding: Theme.spacingM
@@ -402,7 +403,7 @@ PluginSettings {
                     onClicked: root.previewSound(modelData.soundKey)
                 }
 
-                DankButton {
+                DButton {
                     text: "Скинути"
                     buttonHeight: 32
                     horizontalPadding: Theme.spacingM
@@ -436,7 +437,7 @@ PluginSettings {
         width: parent.width
         spacing: Theme.spacingS
 
-        DankButton {
+        DButton {
             width: (parent.width - Theme.spacingS * 2) / 3
             buttonHeight: 34
             horizontalPadding: Theme.spacingS
@@ -446,7 +447,7 @@ PluginSettings {
             onClicked: root.testNotification("red")
         }
 
-        DankButton {
+        DButton {
             width: (parent.width - Theme.spacingS * 2) / 3
             buttonHeight: 34
             horizontalPadding: Theme.spacingS
@@ -456,7 +457,7 @@ PluginSettings {
             onClicked: root.testNotification("yellow")
         }
 
-        DankButton {
+        DButton {
             width: (parent.width - Theme.spacingS * 2) / 3
             buttonHeight: 34
             horizontalPadding: Theme.spacingS

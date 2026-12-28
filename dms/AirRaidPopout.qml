@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "./AirRaidLogic.js" as Logic
 
 Item {
@@ -79,7 +80,7 @@ Item {
             width: parent.width
             spacing: Theme.spacingS
 
-            DankIcon {
+            DIcon {
                 name: "notifications_active"
                 size: Theme.iconSizeSmall
                 color: Theme.primary
@@ -95,7 +96,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
 
-            DankButton {
+            DButton {
                 id: refreshBtn
                 iconName: "refresh"
                 buttonHeight: 30
@@ -154,7 +155,7 @@ Item {
                         }
                     }
 
-                    DankButton {
+                    DButton {
                         id: changeLocBtn
                         text: root.pickerOpen ? "Сховати" : "Змінити"
                         buttonHeight: 28
@@ -258,7 +259,7 @@ Item {
             spacing: Theme.spacingS
             visible: root.pickerOpen
 
-            DankTextField {
+            DTextField {
                 id: regionSearchField
                 width: parent.width
                 placeholderText: "Пошук області, району або громади…"
@@ -425,7 +426,7 @@ Item {
             width: parent.width
             spacing: Theme.spacingS
 
-            DankButton {
+            DButton {
                 width: (parent.width - Theme.spacingS * 2) / 3
                 buttonHeight: 32
                 horizontalPadding: Theme.spacingS
@@ -435,7 +436,7 @@ Item {
                 onClicked: root.widget.testSignal("red")
             }
 
-            DankButton {
+            DButton {
                 width: (parent.width - Theme.spacingS * 2) / 3
                 buttonHeight: 32
                 horizontalPadding: Theme.spacingS
@@ -445,7 +446,7 @@ Item {
                 onClicked: root.widget.testSignal("yellow")
             }
 
-            DankButton {
+            DButton {
                 width: (parent.width - Theme.spacingS * 2) / 3
                 buttonHeight: 32
                 horizontalPadding: Theme.spacingS
