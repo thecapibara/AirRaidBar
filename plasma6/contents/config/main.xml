@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="regionId" type="String">
+            <default>31</default>
+        </entry>
+        <entry name="regionName" type="String">
+            <default>м. Київ</default>
+        </entry>
+        <entry name="regionOblast" type="String">
+            <default></default>
+        </entry>
+        <entry name="pollInterval" type="Int">
+            <default>15</default>
+        </entry>
+        <entry name="showDuration" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="notifyEnabled" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="soundEnabled" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="soundRedPath" type="String">
+            <default></default>
+        </entry>
+        <entry name="soundYellowPath" type="String">
+            <default></default>
+        </entry>
+        <entry name="soundClearPath" type="String">
+            <default></default>
+        </entry>
+    </group>
+</kcfg>
