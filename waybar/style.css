@@ -1,0 +1,27 @@
+/* UA Air Raid Alert — Waybar styles
+ * Додайте у ~/.config/waybar/style.css:
+ *   @import "ua-airraid.css";
+ * або скопіюйте ці правила напряму.
+ */
+
+#custom-ua-airraid {
+    padding: 0 10px;
+    font-weight: 600;
+    transition: color 180ms ease;
+}
+
+#custom-ua-airraid.clear {
+    color: #22c55e;
+}
+
+#custom-ua-airraid.yellow {
+    color: #eab308;
+}
+
+#custom-ua-airraid.red {
+    color: #ef4444;
+}
+
+#custom-ua-airraid.offline {
+    color: #9ca3af;
+}

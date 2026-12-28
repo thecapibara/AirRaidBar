@@ -1,0 +1,15 @@
+// Додайте у ~/.config/waybar/config.jsonc (або config):
+// 1. Вставте "custom/ua-airraid" у "modules-right" (або "modules-left" / "modules-center").
+// 2. Вставте блок нижче у кореневий об'єкт конфігурації.
+
+"custom/ua-airraid": {
+    "exec": "$HOME/.local/share/ua-airraid-waybar/ua_airraid_waybar.py status",
+    "return-type": "json",
+    "interval": 15,
+    "signal": 8,
+    "format": "{text}",
+    "tooltip": true,
+    "on-click": "$HOME/.local/share/ua-airraid-waybar/ua_airraid_waybar.py popup",
+    "on-click-middle": "$HOME/.local/share/ua-airraid-waybar/ua_airraid_waybar.py refresh",
+    "on-click-right": "$HOME/.local/share/ua-airraid-waybar/ua_airraid_waybar.py toggle --key show_duration"
+}
