@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=UA Air Raid Alert
+Comment=Ukraine air raid alert system tray indicator (siren.pp.ua v3 API)
+Exec=ua-airraid-tray
+Icon=ua-airraid-clear
+Terminal=false
+Categories=Utility;
+StartupNotify=false
+X-GNOME-Autostart-enabled=true
