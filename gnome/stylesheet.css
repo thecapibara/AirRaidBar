@@ -1,0 +1,40 @@
+.ua-airraid-box {
+    spacing: 6px;
+}
+
+.ua-airraid-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    margin-top: 1px;
+}
+
+.ua-airraid-dot-clear {
+    background-color: #22c55e;
+}
+
+.ua-airraid-dot-yellow {
+    background-color: #eab308;
+}
+
+.ua-airraid-dot-red {
+    background-color: #ef4444;
+}
+
+.ua-airraid-dot-offline {
+    background-color: #9ca3af;
+}
+
+.ua-airraid-duration {
+    font-size: 0.9em;
+    font-weight: 600;
+}
+
+.ua-airraid-status-title {
+    font-weight: 700;
+}
+
+.ua-airraid-status-meta {
+    font-size: 0.9em;
+    opacity: 0.8;
+}

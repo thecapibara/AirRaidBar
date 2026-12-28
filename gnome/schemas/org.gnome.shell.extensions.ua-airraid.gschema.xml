@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+    <schema id="org.gnome.shell.extensions.ua-airraid" path="/org/gnome/shell/extensions/ua-airraid/">
+        <key name="region-id" type="s">
+            <default>'31'</default>
+            <summary>Selected region ID</summary>
+        </key>
+        <key name="region-name" type="s">
+            <default>'м. Київ'</default>
+            <summary>Selected region name</summary>
+        </key>
+        <key name="region-oblast" type="s">
+            <default>''</default>
+            <summary>Selected region oblast</summary>
+        </key>
+        <key name="poll-interval" type="i">
+            <default>15</default>
+            <range min="10" max="60"/>
+            <summary>Polling interval in seconds</summary>
+        </key>
+        <key name="show-duration" type="b">
+            <default>false</default>
+            <summary>Show alert duration in top bar</summary>
+        </key>
+        <key name="notify-enabled" type="b">
+            <default>true</default>
+            <summary>Enable desktop notifications</summary>
+        </key>
+        <key name="sound-enabled" type="b">
+            <default>true</default>
+            <summary>Enable alert sounds</summary>
+        </key>
+        <key name="sound-red-path" type="s">
+            <default>''</default>
+            <summary>Custom red alert sound file</summary>
+        </key>
+        <key name="sound-yellow-path" type="s">
+            <default>''</default>
+            <summary>Custom yellow alert sound file</summary>
+        </key>
+        <key name="sound-clear-path" type="s">
+            <default>''</default>
+            <summary>Custom all-clear sound file</summary>
+        </key>
+    </schema>
+</schemalist>
