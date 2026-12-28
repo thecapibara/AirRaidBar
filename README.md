@@ -1,6 +1,6 @@
 # ARB — AirRaidBar
 
-![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Version](https://img.shields.io/badge/version-v1.1.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Нативні віджети повітряних тривог в Україні для панелей Linux (**DE / WM**) із підтримкою **червоного**, **жовтого** та **білого (відбій)** рівнів небезпеки.
@@ -11,17 +11,17 @@
 
 ---
 
-## Дорожня карта (DE / WM)
+## Підтримувані середовища (DE / WM)
 
 | Оболонка / WM / DE | Статус | Версія | Примітки |
 |---|---|---|---|
 | **Niri + Noctalia Shell v5** *(Scripted)* | ✅ Готово | `1.0.0` | Перевірено наживо (`Bar → Add Widget`, GTK4-попап) |
 | **Niri + Noctalia Shell v5** *(Plugins API)* | ✅ Готово | `1.0.0` | Для збірок із `plugin_api >= 26` |
 | **Niri / Hyprland + DankMaterialShell (DMS)** | ✅ Готово | `1.0.0` | DMS 1.x та 2.x (Quickshell QML) |
-| **Waybar** *(Niri, Hyprland, Sway, River)* | 🗓️ У планах | `1.1.0` | Кастомний JSON-модуль + попап |
-| **KDE Plasma 6** *(Plasmoid)* | 🗓️ У планах | — | Нативний QML-віджет панелі |
-| **GNOME Shell** *(Top Bar extension)* | 🗓️ У планах | — | Нативний індикатор у верхній панелі |
-| **Cinnamon / XFCE / MATE** *(System Tray / AppIndicator)* | 🗓️ У планах | — | Універсальний системний трей |
+| **Waybar** *(Niri, Hyprland, Sway, River)* | ✅ Готово | `1.1.0` | Кастомний JSON-модуль + GTK4/zenity попап |
+| **KDE Plasma 6** *(Plasmoid)* | ✅ Готово | `1.1.0` | Нативний QML-віджет панелі + Kirigami-налаштування |
+| **GNOME Shell** *(Top Bar extension)* | ✅ Готово | `1.1.0` | Нативне розширення GNOME 45–48 (ESM) |
+| **Cinnamon / XFCE / MATE** *(System Tray / AppIndicator)* | ✅ Готово | `1.1.0` | Універсальний трей (`AyatanaAppIndicator3` / `AppIndicator3` / `StatusIcon`) |
 
 ---
 
@@ -46,17 +46,21 @@ git clone https://github.com/thecapibara/AirRaidBar.git
 cd AirRaidBar
 chmod +x ./install.sh
 
-# Автовизначення встановлених оболонок (Noctalia та/або DMS)
+# Автовизначення встановлених оболонок / DE
 ./install.sh
 
-# Або явно:
+# Або явно для конкретної панелі / DE:
 ./install.sh --noctalia-scripted
 ./install.sh --noctalia
 ./install.sh --dms
+./install.sh --waybar
+./install.sh --plasma6        # (або --kde)
+./install.sh --gnome
+./install.sh --tray
 ./install.sh --all
 
 # Для розробки (симлінки замість копіювання):
-./install.sh --all --symlink
+./install.sh --dms --symlink
 
 # Видалення:
 ./install.sh --uninstall
@@ -65,7 +69,7 @@ chmod +x ./install.sh
 ### Активація в Noctalia v5 (збірки без вкладки Plugins — Scripted Widget)
 `./install.sh` автоматично визначає такі збірки й копіює `ua_airraid.lua` у каталог `assets/scripts` вашої Noctalia (а допоміжні скрипти й звуки — у `~/.local/share/ua-airraid/`).
 1. Відкрийте **Settings → Bar: default → Add Widget**.
-2. Оберіть **UA Air Raid Alert** — усі налаштування (область/район, тривалість у барі, сповіщення, власні звуки, тест сповіщення) доступні прямо там.
+2. Оберіть **UA Air Raid Alert** — усі налаштування доступні прямо там.
 3. **Керування:** ЛКМ — відкриває вікно статусу з пошуком громад і тестом звуку (GTK4, fallback на `zenity`), СКМ — оновити зараз, ПКМ — відкрити Settings.
 
 ### Активація в Noctalia v5 (збірки з підтримкою Plugins)
@@ -75,30 +79,52 @@ chmod +x ./install.sh
    [bar.default]
    end = [ "ua/airraid:bar", "clock" ]
    ```
-3. Перезавантажте конфіг:
-   ```bash
-   noctalia msg config-reload
-   ```
-> **Залежності:** нуль зовнішніх пакетів — усе працює через вбудовані `noctalia.http`, `noctalia.notify` і `noctalia.sound`.
+3. Перезавантажте конфіг: `noctalia msg config-reload`.
 
 ### Активація в DankMaterialShell / Dux Shell (DMS)
 1. Відкрийте **DMS Settings → Plugins** та увімкніть **UA Air Raid Alert**.
 2. Додайте віджет на панель **DankBar**.
-3. Залежності для сповіщень і звуку на мінімальних системах (якщо ще не встановлені):
+3. Опціональні утиліти для сповіщень і звуку на мінімальних системах:
    - **Ubuntu / Mint:** `sudo apt install libnotify-bin pipewire-bin` (або `pulseaudio-utils`)
    - **Fedora / RHEL:** `sudo dnf install libnotify pipewire-utils` (або `pulseaudio-utils`)
    - **Arch Linux:** `sudo pacman -S libnotify pipewire` (або `libpulse`)
    - **openSUSE:** `sudo zypper install libnotify-tools pipewire-tools`
 
+### Активація у Waybar (Niri, Hyprland, Sway, River)
+1. Встановіть модуль: `./install.sh --waybar`
+2. Додайте блок `"custom/ua-airraid"` із `~/.local/share/ua-airraid-waybar/config.jsonc.snippet` у `~/.config/waybar/config.jsonc` та додайте `"custom/ua-airraid"` у `modules-right`.
+3. Додайте стилі з `~/.local/share/ua-airraid-waybar/style.css` у `~/.config/waybar/style.css`.
+4. Перезавантажте Waybar: `pkill -SIGUSR2 waybar`.
+5. **Керування:** ЛКМ — попап статусу та пошуку громади, СКМ — оновити зараз, ПКМ — показати/сховати тривалість у барі.
+
+### Активація в KDE Plasma 6
+1. Встановіть плазмоїд: `./install.sh --plasma6`
+2. Клацніть ПКМ по панелі → **Режим редагування → Додати віджети → UA Air Raid Alert**.
+3. Клацніть ПКМ по віджету → **Налаштувати**, щоб обрати область / район / громаду, інтервал, тривалість у панелі та власні звуки.
+
+### Активація в GNOME Shell (45–48)
+1. Встановіть розширення: `./install.sh --gnome` *(потрібен `glib-compile-schemas` для компіляції схеми GSettings)*.
+2. Перезайдіть у сесію (на Wayland це потрібно, щоб GNOME побачив нове розширення).
+3. Увімкніть: `gnome-extensions enable ua-airraid@thecapibara.github.io`
+4. Налаштуйте: `gnome-extensions prefs ua-airraid@thecapibara.github.io`
+
+### Активація у Cinnamon / XFCE / MATE (System Tray / AppIndicator)
+1. Встановіть залежності трею (за потреби):
+   - **Ubuntu / Mint:** `sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1`
+   - **Fedora / RHEL:** `sudo dnf install python3-gobject gtk3 libayatana-appindicator-gtk3`
+   - **Arch Linux:** `sudo pacman -S python-gobject gtk3 libayatana-appindicator`
+   - **openSUSE:** `sudo zypper install python3-gobject gtk3 typelib-1_0-AyatanaAppIndicator3-0_1`
+2. Встановіть аплет: `./install.sh --tray`
+3. Запустіть `ua-airraid-tray` (автозапуск уже додано у `~/.config/autostart/ua-airraid-tray.desktop`).
+
 ---
 
 ## Можливості та налаштування
 
-- **Вибір локації:** пошук серед усіх областей, районів і громад України (прямо у панелі Noctalia та у налаштуваннях DMS). Тривога області автоматично успадковується районами й громадами.
-- **Оновлення при натисканні:** детальна картка стану, час початку й тривалість (або час останнього відбою), типи загроз, статистика червоних/жовтих по Україні, кнопка «Оновити» та тестові кнопки для перевірки звуку й сповіщень.
-- **Тест сповіщення в налаштуваннях:** є окрема опція перевірки для червоної, жовтої тривоги та відбою — у сповіщенні явно написано, що це тестове сповіщення про тривогу і реальної загрози немає.
-- **Розумні сповіщення зі звуком** на переходах `відбій → жовтий`, `відбій → червоний`, `жовтий → червоний`, `червоний → жовтий` та `тривога → відбій`. Немає хибних спрацьовувань при першому запуску або короткочасному зникненні інтернету.
-- **Власні звуки:** окремі налаштування для червоної, жовтої тривоги та відбою (WAV/OGG/FLAC/MP3/OPUS) із вибором файлу через системний діалог (у DMS — `FileBrowserModal` з кнопками «Обрати файл», «▶» та «Скинути», у Noctalia — нативне поле `type = "file"`). Якщо файл недоступний, автоматично спрацьовує вбудований сигнал (`alert_red.wav`, `alert_yellow.wav`, `all_clear.wav`).
+- **Вибір локації:** пошук серед усіх областей, районів і громад України. Тривога області автоматично успадковується районами й громадами.
+- **Детальний статус:** час початку й тривалість (або час останнього відбою), типи загроз, статистика червоних/жовтих по Україні, кнопка «Оновити» та тестові кнопки.
+- **Розумні сповіщення зі звуком** на переходах `відбій → жовтий`, `відбій → червоний`, `жовтий → червоний`, `червоний → жовтий` та `тривога → відбій`. Без хибних спрацьовувань при першому запуску або короткому зникненні інтернету.
+- **Власні звуки:** окремі файли для червоної, жовтої тривоги та відбою (WAV/OGG/FLAC/MP3/OPUS) з автоматичним fallback на вбудовані сигнали (`alert_red.wav`, `alert_yellow.wav`, `all_clear.wav`).
 
 ---
 
@@ -113,22 +139,26 @@ AirRaidBar/
 │   ├── sounds/                   # Вбудовані WAV-сигнали (red / yellow / all-clear)
 │   └── regions_snapshot.json     # Офлайн-знімок областей, районів і громад
 ├── noctalia-scripted/            # Скриптовий віджет для Noctalia v5 (без Plugins API)
-│   ├── ua_airraid.lua
-│   ├── ua_airraid_helper.py
-│   └── ua_airraid_popup.py
 ├── noctalia/                     # Нативний плагін для Noctalia v5 (із Plugins API)
-│   ├── plugin.toml
-│   ├── lib.luau
-│   ├── service.luau
-│   ├── bar.luau
-│   ├── panel.luau
-│   └── translations/ (uk.json, en.json)
-└── dms/                          # Нативний плагін для DMS 1.x / 2.x (Quickshell QML)
-    ├── plugin.json
-    ├── AirRaidLogic.js
-    ├── AirRaidWidget.qml
-    ├── AirRaidPopout.qml
-    └── AirRaidSettings.qml
+├── dms/                          # Нативний плагін для DMS 1.x / 2.x (Quickshell QML)
+├── waybar/                       # Кастомний JSON-модуль для Waybar
+│   ├── ua_airraid_waybar.py
+│   ├── config.jsonc.snippet
+│   └── style.css
+├── plasma6/                      # Нативний плазмоїд для KDE Plasma 6
+│   ├── metadata.json
+│   └── contents/ (config/, ui/)
+├── gnome/                        # Розширення для GNOME Shell 45–48 (ESM)
+│   ├── metadata.json
+│   ├── extension.js
+│   ├── prefs.js
+│   ├── logic.js
+│   ├── stylesheet.css
+│   └── schemas/
+└── tray/                         # Універсальний System Tray / AppIndicator
+    ├── ua_airraid_tray.py
+    ├── ua-airraid-tray.desktop
+    └── icons/
 ```
 
 ---
