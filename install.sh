@@ -11,6 +11,7 @@ NOCTALIA_CONFIG_SCRIPTS="$XDG_CONFIG_HOME/noctalia/scripts"
 DMS_LEGACY_DEST="$XDG_CONFIG_HOME/DankMaterialShell/plugins/uaAirRaid"
 DMS_V2_DEST="$XDG_CONFIG_HOME/dms/plugins/uaAirRaid"
 WAYBAR_DEST="$XDG_DATA_HOME/ua-airraid-waybar"
+BAR_DEST="$XDG_DATA_HOME/ua-airraid-bar"
 PLASMA6_DEST="$XDG_DATA_HOME/plasma/plasmoids/org.ua.airraid"
 GNOME_UUID="ua-airraid@thecapibara.github.io"
 GNOME_DEST="$XDG_DATA_HOME/gnome-shell/extensions/$GNOME_UUID"
@@ -36,6 +37,10 @@ Options:
   --noctalia-scripted  Install Noctalia scripted bar widget only (pre-plugin builds)
   --dms                Install DankMaterialShell / Dux Shell plugin only
   --waybar             Install Waybar custom JSON module only
+  --polybar            Install Polybar custom/script module (X11 / i3 / bspwm)
+  --eww                Install Eww Yuck widget & SCSS styles
+  --ironbar            Install Ironbar custom module & CSS
+  --ashell             Install ashell CustomModule TOML config
   --plasma6, --kde     Install KDE Plasma 6 plasmoid only
   --gnome              Install GNOME Shell extension (45–48) only
   --tray               Install universal System Tray / AppIndicator applet only
@@ -53,6 +58,10 @@ while [ $# -gt 0 ]; do
         --noctalia-scripted) MODE="noctalia-scripted" ;;
         --dms)               MODE="dms" ;;
         --waybar)            MODE="waybar" ;;
+        --polybar)           MODE="polybar" ;;
+        --eww)               MODE="eww" ;;
+        --ironbar)           MODE="ironbar" ;;
+        --ashell)            MODE="ashell" ;;
         --plasma6|--kde)     MODE="plasma6" ;;
         --gnome)             MODE="gnome" ;;
         --tray)              MODE="tray" ;;
@@ -251,6 +260,70 @@ install_waybar() {
     echo ""
 }
 
+install_bar_runner() {
+    mkdir -p "$BAR_DEST"
+    install_shared_python_assets "$BAR_DEST"
+    copy_or_link "$SCRIPT_DIR/shared/ua_airraid_bar.py" "$BAR_DEST/ua_airraid_bar.py"
+    if [ "$USE_SYMLINK" -eq 0 ]; then
+        chmod +x "$BAR_DEST/ua_airraid_bar.py"
+    else
+        [ -x "$SCRIPT_DIR/shared/ua_airraid_bar.py" ] || chmod +x "$SCRIPT_DIR/shared/ua_airraid_bar.py"
+    fi
+}
+
+install_polybar() {
+    echo "Installing Polybar module -> $BAR_DEST/polybar"
+    install_bar_runner
+    mkdir -p "$BAR_DEST/polybar"
+    copy_or_link "$SCRIPT_DIR/polybar/module.ini" "$BAR_DEST/polybar/module.ini"
+    echo ""
+    echo "[Polybar] Done!"
+    echo "  1) Add to ~/.config/polybar/config.ini:"
+    echo "     include-file = $BAR_DEST/polybar/module.ini"
+    echo "  2) Add 'ua-airraid' to modules-right and restart Polybar"
+    echo ""
+}
+
+install_eww() {
+    echo "Installing Eww widget -> $BAR_DEST/eww"
+    install_bar_runner
+    mkdir -p "$BAR_DEST/eww"
+    copy_or_link "$SCRIPT_DIR/eww/ua_airraid.yuck" "$BAR_DEST/eww/ua_airraid.yuck"
+    copy_or_link "$SCRIPT_DIR/eww/ua_airraid.scss" "$BAR_DEST/eww/ua_airraid.scss"
+    echo ""
+    echo "[Eww] Done!"
+    echo "  1) Include $BAR_DEST/eww/ua_airraid.yuck in ~/.config/eww/eww.yuck"
+    echo "     and place (ua_airraid_widget) inside your bar widget"
+    echo "  2) Import $BAR_DEST/eww/ua_airraid.scss in ~/.config/eww/eww.scss"
+    echo ""
+}
+
+install_ironbar() {
+    echo "Installing Ironbar module -> $BAR_DEST/ironbar"
+    install_bar_runner
+    mkdir -p "$BAR_DEST/ironbar"
+    copy_or_link "$SCRIPT_DIR/ironbar/module.toml" "$BAR_DEST/ironbar/module.toml"
+    copy_or_link "$SCRIPT_DIR/ironbar/style.css" "$BAR_DEST/ironbar/style.css"
+    echo ""
+    echo "[Ironbar] Done!"
+    echo "  1) Copy [[end]] / [[end.bar]] from $BAR_DEST/ironbar/module.toml"
+    echo "     into ~/.config/ironbar/config.toml"
+    echo "  2) Copy styles from $BAR_DEST/ironbar/style.css into ~/.config/ironbar/style.css"
+    echo ""
+}
+
+install_ashell() {
+    echo "Installing ashell module -> $BAR_DEST/ashell"
+    install_bar_runner
+    mkdir -p "$BAR_DEST/ashell"
+    copy_or_link "$SCRIPT_DIR/ashell/module.toml" "$BAR_DEST/ashell/module.toml"
+    echo ""
+    echo "[ashell] Done!"
+    echo "  1) Add 'UAAirRaid' to [modules] in ~/.config/ashell/config.toml"
+    echo "  2) Copy [[CustomModule]] and [CustomModule.icons] from $BAR_DEST/ashell/module.toml"
+    echo ""
+}
+
 install_plasma6() {
     echo "Installing KDE Plasma 6 plasmoid -> $PLASMA6_DEST"
     rm -rf "$PLASMA6_DEST"
@@ -352,6 +425,18 @@ if [ "$UNINSTALL" -eq 1 ]; then
         waybar)
             remove_dir "$WAYBAR_DEST"
             ;;
+        polybar)
+            remove_dir "$BAR_DEST/polybar"
+            ;;
+        eww)
+            remove_dir "$BAR_DEST/eww"
+            ;;
+        ironbar)
+            remove_dir "$BAR_DEST/ironbar"
+            ;;
+        ashell)
+            remove_dir "$BAR_DEST/ashell"
+            ;;
         plasma6)
             remove_dir "$PLASMA6_DEST"
             ;;
@@ -374,6 +459,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
             remove_dir "$DMS_LEGACY_DEST"
             remove_dir "$DMS_V2_DEST"
             remove_dir "$WAYBAR_DEST"
+            remove_dir "$BAR_DEST"
             remove_dir "$PLASMA6_DEST"
             remove_dir "$GNOME_DEST"
             remove_dir "$TRAY_DEST"
@@ -390,6 +476,10 @@ HAS_NOCTALIA=0
 HAS_NOCTALIA_PLUGINS=0
 HAS_DMS=0
 HAS_WAYBAR=0
+HAS_POLYBAR=0
+HAS_EWW=0
+HAS_IRONBAR=0
+HAS_ASHELL=0
 HAS_PLASMA6=0
 HAS_GNOME=0
 HAS_TRAY_DE=0
@@ -412,6 +502,18 @@ fi
 if command -v waybar >/dev/null 2>&1 || [ -d "$XDG_CONFIG_HOME/waybar" ]; then
     HAS_WAYBAR=1
 fi
+if command -v polybar >/dev/null 2>&1 || [ -d "$XDG_CONFIG_HOME/polybar" ]; then
+    HAS_POLYBAR=1
+fi
+if command -v eww >/dev/null 2>&1 || [ -d "$XDG_CONFIG_HOME/eww" ]; then
+    HAS_EWW=1
+fi
+if command -v ironbar >/dev/null 2>&1 || [ -d "$XDG_CONFIG_HOME/ironbar" ]; then
+    HAS_IRONBAR=1
+fi
+if command -v ashell >/dev/null 2>&1 || [ -d "$XDG_CONFIG_HOME/ashell" ]; then
+    HAS_ASHELL=1
+fi
 if command -v plasmashell >/dev/null 2>&1 || printf '%s' "$DESKTOP_LC" | grep -q 'kde'; then
     HAS_PLASMA6=1
 fi
@@ -427,6 +529,10 @@ case "$MODE" in
     noctalia-scripted) install_noctalia_scripted ;;
     dms)               install_dms ;;
     waybar)            install_waybar ;;
+    polybar)           install_polybar ;;
+    eww)               install_eww ;;
+    ironbar)           install_ironbar ;;
+    ashell)            install_ashell ;;
     plasma6)           install_plasma6 ;;
     gnome)             install_gnome ;;
     tray)              install_tray ;;
@@ -435,13 +541,17 @@ case "$MODE" in
         install_noctalia_scripted
         install_dms
         install_waybar
+        install_polybar
+        install_eww
+        install_ironbar
+        install_ashell
         install_plasma6
         install_gnome
         install_tray
         ;;
     auto)
-        if [ "$HAS_NOCTALIA" -eq 0 ] && [ "$HAS_DMS" -eq 0 ] && [ "$HAS_WAYBAR" -eq 0 ] && [ "$HAS_PLASMA6" -eq 0 ] && [ "$HAS_GNOME" -eq 0 ] && [ "$HAS_TRAY_DE" -eq 0 ]; then
-            echo "No supported shell or DE was auto-detected. Use --noctalia, --noctalia-scripted, --dms, --waybar, --plasma6, --gnome, --tray, or --all." >&2
+        if [ "$HAS_NOCTALIA" -eq 0 ] && [ "$HAS_DMS" -eq 0 ] && [ "$HAS_WAYBAR" -eq 0 ] && [ "$HAS_POLYBAR" -eq 0 ] && [ "$HAS_EWW" -eq 0 ] && [ "$HAS_IRONBAR" -eq 0 ] && [ "$HAS_ASHELL" -eq 0 ] && [ "$HAS_PLASMA6" -eq 0 ] && [ "$HAS_GNOME" -eq 0 ] && [ "$HAS_TRAY_DE" -eq 0 ]; then
+            echo "No supported shell or DE was auto-detected. Use --noctalia, --noctalia-scripted, --dms, --waybar, --polybar, --eww, --ironbar, --ashell, --plasma6, --gnome, --tray, or --all." >&2
             exit 1
         fi
         if [ "$HAS_NOCTALIA" -eq 1 ]; then
@@ -453,6 +563,10 @@ case "$MODE" in
         fi
         [ "$HAS_DMS" -eq 1 ] && install_dms
         [ "$HAS_WAYBAR" -eq 1 ] && install_waybar
+        [ "$HAS_POLYBAR" -eq 1 ] && install_polybar
+        [ "$HAS_EWW" -eq 1 ] && install_eww
+        [ "$HAS_IRONBAR" -eq 1 ] && install_ironbar
+        [ "$HAS_ASHELL" -eq 1 ] && install_ashell
         [ "$HAS_PLASMA6" -eq 1 ] && install_plasma6
         [ "$HAS_GNOME" -eq 1 ] && install_gnome
         [ "$HAS_TRAY_DE" -eq 1 ] && install_tray

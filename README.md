@@ -1,6 +1,6 @@
 # ARB — AirRaidBar
 
-![Version](https://img.shields.io/badge/version-v1.1.0-blue)
+![Version](https://img.shields.io/badge/version-v1.2.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Нативні віджети повітряних тривог в Україні для панелей Linux (**DE / WM**) із підтримкою **червоного**, **жовтого** та **білого (відбій)** рівнів небезпеки.
@@ -19,6 +19,10 @@
 | **Niri + Noctalia Shell v5** *(Plugins API)* | ✅ Готово | `1.0.0` | Для збірок із `plugin_api >= 26` |
 | **Niri / Hyprland + DankMaterialShell (DMS)** | ✅ Готово | `1.0.0` | DMS 1.x та 2.x (Quickshell QML) |
 | **Waybar** *(Niri, Hyprland, Sway, River)* | ✅ Готово | `1.1.0` | Кастомний JSON-модуль + GTK4/zenity попап |
+| **Polybar** *(X11: i3, bspwm, Openbox)* | ✅ Готово | `1.2.0` | `custom/script` (`tail = true`, `%{F}` теги, `SIGUSR1`) |
+| **Eww** *(Wayland / X11)* | ✅ Готово | `1.2.0` | `deflisten` JSON + `eventbox` Yuck-віджет + SCSS |
+| **Ironbar** *(Wayland)* | ✅ Готово | `1.2.0` | `custom` модуль із `{{watch:...}}` Pango-розміткою |
+| **ashell** *(Wayland)* | ✅ Готово | `1.2.0` | `[[CustomModule]]` з `listen_cmd` JSON та іконками |
 | **KDE Plasma 6** *(Plasmoid)* | ✅ Готово | `1.1.0` | Нативний QML-віджет панелі + Kirigami-налаштування |
 | **GNOME Shell** *(Top Bar extension)* | ✅ Готово | `1.1.0` | Нативне розширення GNOME 45–48 (ESM) |
 | **Cinnamon / XFCE / MATE** *(System Tray / AppIndicator)* | ✅ Готово | `1.1.0` | Універсальний трей (`AyatanaAppIndicator3` / `AppIndicator3` / `StatusIcon`) |
@@ -54,6 +58,10 @@ chmod +x ./install.sh
 ./install.sh --noctalia
 ./install.sh --dms
 ./install.sh --waybar
+./install.sh --polybar
+./install.sh --eww
+./install.sh --ironbar
+./install.sh --ashell
 ./install.sh --plasma6        # (або --kde)
 ./install.sh --gnome
 ./install.sh --tray
@@ -97,6 +105,26 @@ chmod +x ./install.sh
 4. Перезавантажте Waybar: `pkill -SIGUSR2 waybar`.
 5. **Керування:** ЛКМ — попап статусу та пошуку громади, СКМ — оновити зараз, ПКМ — показати/сховати тривалість у барі.
 
+### Активація у Polybar (X11: i3, bspwm, Openbox)
+1. Встановіть модуль: `./install.sh --polybar`
+2. Додайте у `~/.config/polybar/config.ini`:
+   ```ini
+   include-file = ~/.local/share/ua-airraid-bar/polybar/module.ini
+   ```
+   та додайте `ua-airraid` у `modules-right`.
+
+### Активація в Eww
+1. Встановіть модуль: `./install.sh --eww`
+2. Підключіть `~/.local/share/ua-airraid-bar/eww/ua_airraid.yuck` у `~/.config/eww/eww.yuck`, вставте `(ua_airraid_widget)` у бар та імпортуйте `ua_airraid.scss` у `eww.scss`.
+
+### Активація в Ironbar
+1. Встановіть модуль: `./install.sh --ironbar`
+2. Скопіюйте блок із `~/.local/share/ua-airraid-bar/ironbar/module.toml` у `~/.config/ironbar/config.toml` та стилі з `style.css`.
+
+### Активація в ashell
+1. Встановіть модуль: `./install.sh --ashell`
+2. Додайте `"UAAirRaid"` у `[modules]` вашого `~/.config/ashell/config.toml` та скопіюйте `[[CustomModule]]` і `[CustomModule.icons]` із `~/.local/share/ua-airraid-bar/ashell/module.toml`.
+
 ### Активація в KDE Plasma 6
 1. Встановіть плазмоїд: `./install.sh --plasma6`
 2. Клацніть ПКМ по панелі → **Режим редагування → Додати віджети → UA Air Raid Alert**.
@@ -136,6 +164,7 @@ AirRaidBar/
 │   └── screenshot.png            # Скріншот вікна статусу
 ├── install.sh                    # Крос-дистрибутивний інсталятор
 ├── shared/
+│   ├── ua_airraid_bar.py         # Спільний streaming/polling runner (SIGUSR1)
 │   ├── sounds/                   # Вбудовані WAV-сигнали (red / yellow / all-clear)
 │   └── regions_snapshot.json     # Офлайн-знімок областей, районів і громад
 ├── noctalia-scripted/            # Скриптовий віджет для Noctalia v5 (без Plugins API)
@@ -145,6 +174,16 @@ AirRaidBar/
 │   ├── ua_airraid_waybar.py
 │   ├── config.jsonc.snippet
 │   └── style.css
+├── polybar/                      # Модуль custom/script для Polybar (X11)
+│   └── module.ini
+├── eww/                          # Yuck-віджет + SCSS для Eww
+│   ├── ua_airraid.yuck
+│   └── ua_airraid.scss
+├── ironbar/                      # Custom-модуль (TOML + CSS) для Ironbar
+│   ├── module.toml
+│   └── style.css
+├── ashell/                       # CustomModule (TOML) для ashell
+│   └── module.toml
 ├── plasma6/                      # Нативний плазмоїд для KDE Plasma 6
 │   ├── metadata.json
 │   └── contents/ (config/, ui/)
