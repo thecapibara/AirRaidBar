@@ -1,0 +1,18 @@
+# UA Air Raid Alert — ashell CustomModule (TOML)
+# Додайте у ~/.config/ashell/config.toml:
+#   1. Вставте "UAAirRaid" у [modules] (наприклад, right = [ "UAAirRaid", ... ]).
+#   2. Додайте секцію нижче.
+
+[[CustomModule]]
+name = "UAAirRaid"
+type = "Text"
+icon = "⚪"
+command = "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py popup"
+listen_cmd = "$HOME/.local/share/ua-airraid-bar/ua_airraid_bar.py watch --format ashell-json"
+alert = "red"
+
+[CustomModule.icons]
+clear = "🟢"
+yellow = "🟡"
+red = "🔴"
+offline = "⚪"
